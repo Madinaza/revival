@@ -1,5 +1,10 @@
 /** Only a build made with VITE_API=1 talks to the Java API. The GitHub Pages build never does. */
 export const API = import.meta.env.VITE_API === '1'
+/** Where the film's frames come from. Empty means next to the page; a small server can leave them to a static host. */
+/** Address of the full demo, for the static build. It sleeps when idle, so the static site wakes it early. */
+export const DEMO: string = import.meta.env.VITE_DEMO ?? ''
+export const wakeDemo = () => { if (DEMO) void fetch(`${DEMO}actuator/health`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}) }
+export const MEDIA: string = import.meta.env.VITE_MEDIA ?? ''
 
 export type Kind = 'BASE' | 'PAINT' | 'FINISH' | 'WHEELS'
 export interface OptionItem {

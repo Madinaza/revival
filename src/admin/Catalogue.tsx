@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { use, useState, type FormEvent } from 'react'
 import { Problem, type Kind, type OptionItem } from '../api/client'
-import { api, message, useLoad } from './shared'
+import { api, GuestContext, message, useLoad } from './shared'
 
 const GROUPS: readonly [Kind, string][] = [['BASE', 'The car'], ['PAINT', 'Paint'], ['FINISH', 'Finish'], ['WHEELS', 'Wheels']]
 type Draft = { name: string; price: string; color: string; metalness: string; roughness: string; clearcoat: string; active: boolean }
@@ -14,7 +14,7 @@ function body(kind: Kind, d: Draft, position: number, version: number) {
   return { name: d.name, priceCents: cents(d.price), color: has.color ? d.color : null, roughness: has.rough ? Number(d.roughness) : null, metalness: has.paint ? Number(d.metalness) : null, clearcoat: has.paint ? Number(d.clearcoat) : null, active: d.active, position, version }
 }
 export function Catalogue() {
-  const { data, error, setData, reload } = useLoad<OptionItem[]>('api/admin/options'), [edit, setEdit] = useState<number | null>(null), [add, setAdd] = useState<Kind | null>(null)
+  const guest = use(GuestContext), { data, error, setData, reload } = useLoad<OptionItem[]>('api/admin/options'), [edit, setEdit] = useState<number | null>(null), [add, setAdd] = useState<Kind | null>(null)
   return (
     <>
       {error && <p className="bad" role="alert">{error}</p>}
@@ -28,12 +28,12 @@ export function Catalogue() {
                 <div className="line">
                   {o.color && <i style={{ background: o.color }} aria-hidden />}
                   <span className="who">{o.name}</span><span className="sub">{o.active ? '' : 'Hidden'}</span><span className="num">{new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(o.priceCents / 100)}</span>
-                  <button className="inline" aria-expanded={edit === o.id} aria-label={`Edit ${o.name}`} onClick={() => { setEdit(edit === o.id ? null : o.id); setAdd(null) }}>{edit === o.id ? 'Close' : 'Edit'}</button>
+                  {!guest && <button className="inline" aria-expanded={edit === o.id} aria-label={`Edit ${o.name}`} onClick={() => { setEdit(edit === o.id ? null : o.id); setAdd(null) }}>{edit === o.id ? 'Close' : 'Edit'}</button>}
                 </div>
                 {edit === o.id && <Form key={o.version} kind={kind} item={o} position={o.position} onDone={(x) => { setData((l) => l && l.map((y) => (y.id === x.id ? x : y))); setEdit(null) }} onReload={reload} />}
               </li>
             ))}</ul>
-            {(kind === 'PAINT' || kind === 'WHEELS') && (add === kind
+            {!guest && (kind === 'PAINT' || kind === 'WHEELS') && (add === kind
               ? <Form kind={kind} item={null} position={Math.max(0, ...items.map((o) => o.position)) + 1} onDone={() => { setAdd(null); reload() }} onReload={() => setAdd(null)} />
               : <button className="act is-plain" onClick={() => { setAdd(kind); setEdit(null) }}>Add {kind === 'PAINT' ? 'a paint' : 'wheels'}</button>)}
           </section>

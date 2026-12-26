@@ -212,6 +212,12 @@ class ApiTest {
         }
 
         @Test
+        void letsNoGuestsInUnlessTheDemoIsOn() throws Exception {
+            mvc.perform(get("/api/session")).andExpect(jsonPath("$.guestsWelcome").value(false));
+            mvc.perform(from(post("/api/guest")).with(csrf())).andExpect(status().isNotFound());
+        }
+
+        @Test
         void isProtectedFromForgedRequests() throws Exception {
             mvc.perform(from(post("/api/login")).param("username", "curator").param("password", "test-only-password")).andExpect(status().isForbidden());
             send(patch("/api/admin/test-drives/1").with(user("curator").roles("ADMIN")), "{}").andExpect(status().isForbidden());

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { placeOf } from '../booking/Slots'
-import { api, message, STATUS, useLoad, type Status } from './shared'
+import { api, GuestContext, message, STATUS, useLoad, type Status } from './shared'
 
 interface Slot { startsAt: string; time: string; open: boolean; booked: boolean; past: boolean }
 interface Data { zone: string; days: { date: string; slots: Slot[] }[] }
@@ -11,7 +11,7 @@ const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFor
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 export function Week() {
-  const [from, setFrom] = useState(''), [note, setNote] = useState(''), [hours, setHours] = useState(false)
+  const guest = use(GuestContext), [from, setFrom] = useState(''), [note, setNote] = useState(''), [hours, setHours] = useState(false)
   const week = useLoad<Data>(`api/admin/calendar${from && `?from=${from}`}`), monday = week.data?.days[0].date
   const who = useLoad<Booked[]>(`api/admin/bookings?from=${monday ? add(monday, -1) : '2000-01-01'}T00:00:00Z`)
   const toggle = async (s: Slot) => {
@@ -29,7 +29,7 @@ export function Week() {
         <button className="act is-plain" onClick={() => setFrom(add(days[0].date, 7))}>Later week</button>
         {from && <button className="inline" onClick={() => setFrom('')}>This week</button>}
       </div>
-      <p className="sub">Times in {placeOf(zone)}. Press a free time to close it for visitors.</p>
+      <p className="sub">Times in {placeOf(zone)}.{!guest && ' Press a free time to close it for visitors.'}</p>
       <p className="bad" role="alert">{note}</p>
       <div className="week">{days.map((d) => (
         <section key={d.date} aria-label={fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}>
@@ -39,11 +39,12 @@ export function Week() {
             const t = s.time.slice(0, 5), b = who.data?.find((x) => x.slotAt === s.startsAt)
             if (s.booked) return <a key={s.startsAt} className={`cell is-booked ${s.past ? 'is-past' : ''}`} href={b ? `#requests/${b.reference}` : '#requests'}><b>{t}</b><span>{b?.name ?? 'Booked'}</span>{b && <small className={`is-${b.status.toLowerCase()}`}>{STATUS[b.status]}</small>}</a>
             if (s.past) return <p key={s.startsAt} className="cell is-past"><b>{t}</b></p>
+            if (guest) return <p key={s.startsAt} className={`cell ${s.open ? '' : 'is-closed'}`}><b>{t}</b><span>{s.open ? 'Free' : 'Closed'}</span></p>
             return <button key={s.startsAt} className={`cell ${s.open ? '' : 'is-closed'}`} aria-pressed={!s.open} aria-label={`${t}, ${s.open ? 'free, close it' : 'closed, open it'}`} onClick={() => void toggle(s)}><b>{t}</b><span>{s.open ? 'Free' : 'Closed'}</span></button>
           })}
         </section>
       ))}</div>
-      <section className="group"><h2>Weekly hours</h2><div><button className="act is-plain" aria-expanded={hours} onClick={() => setHours(!hours)}>{hours ? 'Done' : 'Change weekly hours'}</button>{hours && <Hours onChange={week.reload} />}</div></section>
+      {!guest && <section className="group"><h2>Weekly hours</h2><div><button className="act is-plain" aria-expanded={hours} onClick={() => setHours(!hours)}>{hours ? 'Done' : 'Change weekly hours'}</button>{hours && <Hours onChange={week.reload} />}</div></section>}
     </>
   )
 }

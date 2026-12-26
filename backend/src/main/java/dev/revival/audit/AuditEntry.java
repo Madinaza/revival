@@ -19,7 +19,9 @@ class AuditEntry {
         this.detail = detail.length() > 500 ? detail.substring(0, 500) : detail;
     }
 
-    record View(Instant at, String actor, String action, String subject, String detail) {}
+    record View(Instant at, String actor, String action, String subject, String detail) {
+        View withoutName() { return new View(at, actor.equals("visitor") || actor.equals("system") ? actor : "staff", action, subject, detail); }
+    }
 
     View view() { return new View(at, actor, action, subject, detail); }
 }
