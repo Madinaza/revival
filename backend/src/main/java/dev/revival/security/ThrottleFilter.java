@@ -22,7 +22,7 @@ class ThrottleFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
         var limiter = !"POST".equals(req.getMethod()) ? null : switch (path(req)) {
             case "/api/login" -> signIn;
-            case "/api/designs", "/api/test-drives" -> submit;
+            case "/api/designs", "/api/test-drives", "/api/guest" -> submit;
             case "/api/my-request", "/api/my-request/move", "/api/my-request/cancel" -> lookUp;
             default -> null;
         };

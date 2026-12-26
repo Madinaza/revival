@@ -1,0 +1,22 @@
+# Render blueprint: the full system on a free instance, with a free Neon database.
+services:
+  - type: web
+    name: revival-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: deploy/single.Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: VITE_MEDIA, value: https://madinaza.github.io/revival/ }
+      - { key: MEDIA_ORIGIN, value: https://madinaza.github.io }
+      - { key: DEMO_GUEST, value: "true" }
+      - { key: DEMO_SAMPLES, value: "true" }
+      - { key: RETENTION_DAYS, value: "30" }
+      - { key: ADMIN_USERNAME, value: curator }
+      - { key: ADMIN_PASSWORD, generateValue: true }
+      # From the Neon dashboard: jdbc:postgresql://<host>/<database>?sslmode=require
+      - { key: DB_URL, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }

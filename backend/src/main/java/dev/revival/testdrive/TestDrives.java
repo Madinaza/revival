@@ -26,11 +26,11 @@ interface TestDrives extends JpaRepository<TestDrive, Long> {
     @Query(value = """
         select t from TestDrive t left join fetch t.design
         where (:status is null or t.status = :status)
-          and (:pattern is null or lower(t.name) like :pattern escape '!' or lower(t.email) like :pattern escape '!' or lower(t.reference) like :pattern escape '!')
+          and (:pattern is null or lower(t.reference) like :pattern escape '!' or :personal = true and (lower(t.name) like :pattern escape '!' or lower(t.email) like :pattern escape '!'))
         order by t.id desc""",
         countQuery = """
         select count(t) from TestDrive t
         where (:status is null or t.status = :status)
-          and (:pattern is null or lower(t.name) like :pattern escape '!' or lower(t.email) like :pattern escape '!' or lower(t.reference) like :pattern escape '!')""")
-    Page<TestDrive> search(Status status, String pattern, Pageable page);
+          and (:pattern is null or lower(t.reference) like :pattern escape '!' or :personal = true and (lower(t.name) like :pattern escape '!' or lower(t.email) like :pattern escape '!'))""")
+    Page<TestDrive> search(Status status, String pattern, boolean personal, Pageable page);
 }

@@ -49,6 +49,8 @@ docker compose up --build
 
 Then open `http://localhost:8090`, and `http://localhost:8090/admin.html` for the front desk. `setup` writes random passwords to `.env`, including the front desk login. Backend tests: `cd backend && ./mvnw test` (Java 25 and Docker).
 
+A single container for small hosts, with guest access to the front desk, is described in [docs/BACKEND.md](docs/BACKEND.md#public-demo).
+
 URL switches for testing: `?tier=high|medium|low` fixes the realtime quality, `?nowebgl` shows the film-only fallback.
 
 ## Accessibility and fallbacks
@@ -128,6 +130,8 @@ node tools/encode_film.mjs render/film 86
 Frames that already exist are skipped, so an interrupted render can be resumed. Expect hours, not minutes.
 
 ## Credits and licences
+
+The code is under the [MIT licence](LICENSE). That licence does not cover the car model and everything made from it (the film, the photographs and `car.glb`), the textures or the fonts, which keep their own terms:
 
 Car model: "Dodge Challenger 1970" by Artem P, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified. Concrete textures: Poly Haven, CC0. Fonts: Bodoni Moda and Archivo, SIL OFL 1.1. Full list: [docs/ASSETS.md](docs/ASSETS.md).
 

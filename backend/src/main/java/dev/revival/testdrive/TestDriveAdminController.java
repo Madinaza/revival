@@ -4,6 +4,7 @@ import dev.revival.audit.Audit;
 import dev.revival.booking.Calendar;
 import dev.revival.common.*;
 import dev.revival.design.Designs;
+import dev.revival.security.Guest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -42,20 +43,26 @@ class TestDriveAdminController {
         return new Summary(counts, designs.count());
     }
 
+    /** What a guest gets has no name, address, number or free text in it. */
+    private static TestDrive.View shown(TestDrive d) {
+        var v = d.view();
+        return !Guest.isLooking() ? v : new TestDrive.View(v.id(), v.reference(), Guest.name(v.name()), null, null, v.preferredDate(), v.slotAt(), null, v.designCode(), v.status(), null, v.version(), v.createdAt(), v.updatedAt());
+    }
+
     record Booked(Instant slotAt, Long id, String reference, String name, Status status) {}
 
     /** Who holds which time in a week. */
     @GetMapping("/bookings")
     @Transactional(readOnly = true)
     List<Booked> bookings(@RequestParam Instant from) {
-        return drives.live(from, from.plus(Duration.ofDays(8))).stream().map(TestDrive::view).map(v -> new Booked(v.slotAt(), v.id(), v.reference(), v.name(), v.status())).toList();
+        return drives.live(from, from.plus(Duration.ofDays(8))).stream().map(TestDrive::view).map(v -> new Booked(v.slotAt(), v.id(), v.reference(), Guest.isLooking() ? Guest.name(v.name()) : v.name(), v.status())).toList();
     }
 
     @GetMapping("/test-drives")
     @Transactional(readOnly = true)
     Paged<TestDrive.View> search(@RequestParam(required = false) Status status, @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page) {
         var pattern = q == null || q.isBlank() ? null : "%" + q.strip().toLowerCase(Locale.ROOT).replaceAll("([!%_])", "!$1") + "%";
-        return Paged.of(drives.search(status, pattern, Paged.request(page)), TestDrive::view);
+        return Paged.of(drives.search(status, pattern, !Guest.isLooking(), Paged.request(page)), TestDriveAdminController::shown);
     }
 
     @PatchMapping("/test-drives/{id}")

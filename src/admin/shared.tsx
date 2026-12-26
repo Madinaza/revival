@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useCallback, useEffect, useState } from 'react'
 import { call, Problem, type Design, type Paged } from '../api/client'
 
 export type Status = 'NEW' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'
 export const STATUS: Record<Status, string> = { NEW: 'New', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', CANCELLED: 'Cancelled' }
+/** True while someone looks around without an account. The server refuses their changes; this only hides the buttons. */
+export const GuestContext = createContext(false)
 export interface Drive {
-  id: number; reference: string; name: string; email: string; phone: string | null; preferredDate: string | null; slotAt: string | null; message: string | null
+  id: number; reference: string; name: string; email: string | null; phone: string | null; preferredDate: string | null; slotAt: string | null; message: string | null
   designCode: string | null; status: Status; staffNote: string | null; version: number; createdAt: string; updatedAt: string
 }
 /** A session that ended is reported once, and the sign-in sheet opens over whatever was being edited. */

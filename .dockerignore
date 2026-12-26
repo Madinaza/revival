@@ -4,7 +4,7 @@ dist-api
 render
 blender
 assets-src
-backend
+backend/target
 docs
 .git
 .env

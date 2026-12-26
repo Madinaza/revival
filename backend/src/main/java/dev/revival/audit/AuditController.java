@@ -1,6 +1,7 @@
 package dev.revival.audit;
 
 import dev.revival.common.Paged;
+import dev.revival.security.Guest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,6 +14,6 @@ class AuditController {
 
     @GetMapping("/api/admin/audit")
     Paged<AuditEntry.View> audit(@RequestParam(defaultValue = "0") int page) {
-        return Paged.of(entries.latest(Paged.request(page)), AuditEntry::view);
+        return Paged.of(entries.latest(Paged.request(page)), e -> Guest.isLooking() ? e.view().withoutName() : e.view());
     }
 }

@@ -9,8 +9,12 @@ spring:
     hibernate.ddl-auto: validate
   mvc.problemdetails.enabled: true
 server:
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,application/problem+json,image/svg+xml
   port: ${PORT:8080}
   forward-headers-strategy: ${FORWARD_HEADERS:none}
+  tomcat.remoteip.remote-ip-header: ${CLIENT_IP_HEADER:}
   servlet.session:
     timeout: 30m
     cookie:
@@ -20,6 +24,12 @@ server:
       secure: ${COOKIE_SECURE:true}
 management.endpoints.web.exposure.include: health
 revival:
+  demo:
+    guest: ${DEMO_GUEST:false}
+    samples: ${DEMO_SAMPLES:false}
+  retention-days: ${RETENTION_DAYS:0}
+  site-dir: ${SITE_DIR:}
+  media-origin: ${MEDIA_ORIGIN:}
   booking:
     zone: ${STUDIO_ZONE:Europe/Berlin}
   admin:
