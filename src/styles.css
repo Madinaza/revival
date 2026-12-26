@@ -54,6 +54,7 @@ p { max-width: 34ch; text-wrap: pretty; }
 .dims { display: flex; gap: clamp(1.6rem, 6vw, 7rem); align-self: flex-end; font-variant-numeric: tabular-nums; }
 .dims dt { color: #d3cab9; font-size: .95rem; } .dims dd { margin: 0; font: 400 clamp(1.5rem, 2.8vw, 2.8rem)/1.1 var(--display); }
 .finale { justify-content: flex-end; gap: 1.4rem; } .finale .vast { font-size: clamp(2.4rem, 4.2vw, 5rem); letter-spacing: -.025em; max-width: 8ch; text-shadow: 0 0 2rem #000c; }
+.finale::before { content: ''; position: absolute; z-index: -1; inset: 38% 0 0; background: linear-gradient(transparent, #050403b8 42%, #050403eb 75%); pointer-events: none; }
 .finale footer { display: flex; flex-wrap: wrap; gap: .4rem 3rem; font-size: .84rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
 .finale footer p { max-width: 58ch; color: #d3cab9; }
 .film::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(#060504a6, transparent 24%, transparent 58%, #060504d9); }
@@ -95,7 +96,8 @@ legend { color: var(--dim); font-size: .9rem; padding: 0 0 .45rem; }
 .sheet-body { padding: clamp(1.2rem, 4vw, 2.2rem); display: grid; gap: 1.05rem; justify-items: start; } .sheet h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); } .sheet p { max-width: 46ch; } .fine { color: var(--dim); font-size: .92rem; }
 .field { display: grid; gap: .35rem; width: 100%; } .field span { color: #d3cab9; font-size: .95rem; } .field input, .field textarea { width: 100%; font: inherit; color: var(--ink); background: #1a1714; border: 1px solid #ffffff2e; border-radius: 3px; padding: .65rem .75rem; min-height: 2.9rem; resize: vertical; } .field [aria-invalid='true'] { border-color: #e2685f; } .field em { color: #f09a92; font-style: normal; font-size: .9rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.05rem; width: 100%; } .trap { position: absolute; left: -999rem; }
-.more { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; width: 100%; font-size: 1rem; } .more a { padding: .3rem 0; text-underline-offset: .25em; }
+.more { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; width: 100%; font-size: 1rem; } .more small { width: 100%; color: #d3cab9; font-size: .85rem; }
+.more a { padding: .3rem 0; text-underline-offset: .25em; }
 .slots { display: grid; gap: .8rem; width: 100%; } .slots legend { color: #d3cab9; font-size: .95rem; padding: 0 0 .6rem; } .slots em { color: #f09a92; font-style: normal; font-size: .9rem; }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; } .days button { display: grid; justify-items: center; padding: .45rem 0; border: 1px solid #ffffff2e; border-radius: 3px; color: var(--ink); line-height: 1.25; } .days b { font: 400 1.3rem/1.15 var(--display); } .days small { font-size: .78rem; } .days button:disabled { opacity: .38; cursor: default; } .days button:hover:not(:disabled) { border-color: var(--ink); } .days [aria-pressed='true'] { background: var(--ink); color: #111; }
 .weeks { display: flex; justify-content: space-between; } .weeks button { color: #d3cab9; text-decoration: underline; text-underline-offset: .2em; padding: .3rem 0; } .weeks button:disabled { opacity: .35; cursor: default; }

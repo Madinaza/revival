@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FRAMES, loadOrder, nearest, shot } from '../film/timeline'
+import { MEDIA } from '../api/client'
 import CAMERA from './camera.json'
 import { mount } from './shell'
 
@@ -21,10 +22,10 @@ function Plan({ f }: { f: number }) {
 }
 function Film() {
   const [f, setF] = useState(0), [x, y, z, , , fov] = CAMERA[f]
-  useEffect(() => { for (const d of [1, 2, 3, 4, 8, 16]) if (f + d < FRAMES) new Image().src = `film/960/${pad(f + d)}.webp` }, [f])
+  useEffect(() => { for (const d of [1, 2, 3, 4, 8, 16]) if (f + d < FRAMES) new Image().src = `${MEDIA}film/960/${pad(f + d)}.webp` }, [f])
   return (
     <figure className="film-figure">
-      <img src={`film/960/${pad(f)}.webp`} width={960} height={540} alt={`Frame ${f} of the film`} />
+      <img src={`${MEDIA}film/960/${pad(f)}.webp`} width={960} height={540} alt={`Frame ${f} of the film`} />
       <Plan f={f} />
       <figcaption>
         <label><span>Frame {f}</span><input type="range" min={0} max={FRAMES - 1} value={f} onChange={(e) => setF(Number(e.target.value))} aria-valuetext={`Frame ${f}`} /></label>

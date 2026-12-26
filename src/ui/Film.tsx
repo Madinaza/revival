@@ -4,7 +4,7 @@ import { useStore } from '../state/store'
 import { FilmPlayer } from '../film/player'
 import { band, FRAMES, LENGTH, REVEAL_END, progress } from '../film/timeline'
 import { CREDIT } from './content'
-import { API } from '../api/client'
+import { API, DEMO, MEDIA, wakeDemo } from '../api/client'
 
 declare global { interface Window { __film?: FilmPlayer } }
 const CHAPTERS = [0, REVEAL_END, 0.48, 0.62, 0.78, 0.905, 1]
@@ -24,7 +24,7 @@ export function Film({ onEnter, preload }: { onEnter: () => void; preload: () =>
     // phones take the 6 MB set: the band is under 500 CSS pixels tall there
     const iw = innerWidth || screen.width, ih = innerHeight || screen.height
     const small = (iw < 760 && matchMedia('(pointer: coarse)').matches) || Math.max(iw, ih * 0.9) * Math.min(devicePixelRatio, 2) < 1300
-    const p = new FilmPlayer(canvas.current!, small ? 'film/960' : 'film/1600', { window: small ? 28 : 40, smooth: !reduced, onFirst: () => setReady(true), onFrame: (f) => canvas.current?.style.setProperty('--band', band(f).toFixed(4)), onProgress: (k) => { if (k % 16 === 0 || k === FRAMES) setN(k) } })
+    const p = new FilmPlayer(canvas.current!, MEDIA + (small ? 'film/960' : 'film/1600'), { window: small ? 28 : 40, smooth: !reduced, onFirst: () => setReady(true), onFrame: (f) => canvas.current?.style.setProperty('--band', band(f).toFixed(4)), onProgress: (k) => { if (k % 16 === 0 || k === FRAMES) setN(k) } })
     player.current = p; window.__film = p
     return () => p.dispose()
   }, [reduced])
@@ -51,6 +51,7 @@ export function Film({ onEnter, preload }: { onEnter: () => void; preload: () =>
     on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on) }
   }, [reduced, preload, leaving])
+  useEffect(wakeDemo, [])
   // Entering the realtime view: run the film to its last frame, which shares the realtime camera.
   useEffect(() => { if (leaving && player.current) player.current.target = 1 }, [leaving])
   const live = useStore((s) => s.live), failure = useStore((s) => s.failure)
@@ -86,7 +87,7 @@ export function Film({ onEnter, preload }: { onEnter: () => void; preload: () =>
           <h2 className="vast">{webgl ? 'Now it is yours to light' : 'Back where it started'}</h2>
           {webgl ? <button className="cta" onClick={onEnter} onPointerEnter={preload} onFocus={preload}>Walk around it</button> : <p>This browser cannot run the realtime view, so the film is the whole experience here.</p>}
           <footer>
-            <nav className="more" aria-label="More"><a href="making.html">How it was made</a>{API && <><a href="compare.html">Compare designs</a><a href="my-request.html">My request</a></>}</nav>
+            <nav className="more" aria-label="More"><a href="making.html">How it was made</a>{DEMO && <><a href={DEMO}>Book a test drive in the full demo</a><a href={`${DEMO}admin.html`}>Visit the front desk as a guest</a><small>The demo server sleeps when nobody visits. If it was asleep, the first page takes about a minute.</small></>}{API && <><a href="compare.html">Compare designs</a><a href="my-request.html">My request</a></>}</nav>
             <p>Revival is a fictional studio and a personal portfolio project. It is not affiliated with or endorsed by any car maker.</p>
             <p>Car: “{CREDIT.name}” by {CREDIT.author}, <a href="https://creativecommons.org/licenses/by/4.0/">{CREDIT.license}</a>, modified. Concrete: Poly Haven, CC0.</p>
           </footer>

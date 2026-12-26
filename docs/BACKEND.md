@@ -21,6 +21,17 @@ browser ── nginx (site, admin page, CSP) ── /api ── Spring Boot ─�
 - **Flyway owns the schema**; Hibernate only validates it. Database checks repeat the important rules.
 - **The film does not depend on the API.** If it cannot be reached the car still works, without prices. The GitHub Pages build contains no API code at all.
 
+## Public demo
+
+`deploy/single.Dockerfile` packs the site and the API into one container for hosts that run only one, and `render.yaml` describes it for Render with a Neon database. The film's frames stay on GitHub Pages, so a small host does not pay for 12.5 MB per visit.
+
+- **Guests** can enter the front desk without an account. The server masks names and leaves out addresses, numbers and free text; guests can search by reference only, cannot export, and every change is refused. Hidden buttons are a courtesy, not the protection.
+- **Sample rows** are invented, marked in the database and replaced on every start. Real rows are never touched by that.
+- **Retention:** requests are deleted 30 days after they were made, once their date has passed.
+- **Waking up:** free instances sleep. The image keeps a Java AOT cache from a training run. On a container limited to a tenth of a CPU and 512 MB, on this Mac, that cut the start from 98 to 61 seconds; with one CPU it takes 1.5. The static site wakes the demo as soon as someone opens it.
+
+All of this is off by default (`DEMO_GUEST`, `DEMO_SAMPLES`, `RETENTION_DAYS`).
+
 ## API
 
 | | | |
@@ -33,6 +44,7 @@ browser ── nginx (site, admin page, CSP) ── /api ── Spring Boot ─�
 | POST | `/api/my-request`, `/move`, `/cancel` | See, move or cancel one's own request |
 | GET | `/api/session` | Who is signed in |
 | POST | `/api/login`, `/api/logout` | Form login |
+| POST | `/api/guest` | Look around, where the demo allows it |
 | GET | `/api/admin/summary`, `/designs`, `/audit` | Staff only |
 | GET, PATCH | `/api/admin/test-drives[/{id}]` | Search and handle requests |
 | GET, POST, PUT | `/api/admin/options[/{id}]` | Catalogue |
@@ -43,12 +55,12 @@ browser ── nginx (site, admin page, CSP) ── /api ── Spring Boot ─�
 
 - The rate limiter and sessions live in memory, so this runs as one instance. Several would need a shared store.
 - The login limit counts per address, after nginx replaces any forwarded address sent by the client.
-- No e-mail is sent, there is no password reset, and all staff have the same rights.
-- Not deployed. Serve it over HTTPS with `COOKIE_SECURE=true`.
-- Prices are invented. Requests hold personal data, so a real deployment needs a retention period.
+- No e-mail is sent, there is no password reset, and staff all have the same rights, apart from guests who only look.
+- Serve it over HTTPS with `COOKIE_SECURE=true`, which is the default outside Docker Compose.
+- Prices are invented. Requests hold personal data, so set `RETENTION_DAYS` on a real deployment.
 
 ## Tests
 
-`backend`: 36 tests run the whole application against a real PostgreSQL in a container, and 1 covers the rate limiter. `tools/e2e.mjs` drives the running stack in Chrome: 59 checks, including axe, booking and moving a date, a second tab, a session that ends mid-edit, and the API being unreachable.
+`backend`: 44 tests run the whole application against a real PostgreSQL in a container, and 1 covers the rate limiter. `tools/e2e.mjs` drives the running stack in Chrome: 60 checks, including axe, booking and moving a date, a second tab, a session that ends mid-edit, and the API being unreachable.
 
 With Colima, Testcontainers needs `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`.
